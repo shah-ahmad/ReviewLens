@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import html
 import os
 import re
 from collections import Counter
@@ -28,6 +29,8 @@ html,body,[class*="css"]{font-family:'DM Sans',sans-serif;color:var(--ink)}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"]{color:#d5ded8!important}
 textarea{color:#f5f5f3!important;background:#292824!important}
+[data-testid="stAlert"]{background:#edf3fa!important;border:1px solid #d5e0ee!important;border-radius:12px}
+[data-testid="stAlert"] *{color:#243247!important}
 .block-container{max-width:1280px;padding-top:1.6rem;padding-bottom:3rem}
 .brand{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--green);font-weight:500}
 .hero{font-size:clamp(34px,5vw,58px);letter-spacing:-.055em;line-height:1.02;font-weight:700;margin:14px 0 12px;max-width:760px}
@@ -38,7 +41,13 @@ textarea{color:#f5f5f3!important;background:#292824!important}
 .section-title{font-size:21px;font-weight:700;letter-spacing:-.03em;margin:8px 0 12px}
 .tag{display:inline-block;background:#eff5e5;border:1px solid #dfe9cf;border-radius:20px;padding:4px 10px;font-size:12px;margin:2px;color:#315d3d}
 .callout{background:#f1f8e3;border:1px solid #dfedc3;border-radius:14px;padding:16px 18px;line-height:1.6}
-.stButton>button,[data-testid="stButton"] button{border-radius:10px;font-weight:600;min-height:44px;color:#fff!important}.stButton>button[kind="primary"],[data-testid="stButton"] button[kind="primary"]{background:#196d4a;border-color:#196d4a}
+.action-callout{background:#edf3fa;border:1px solid #d5e0ee;border-radius:12px;padding:12px 14px;line-height:1.55;color:#243247!important}
+.action-callout *{color:#243247!important}
+.review-evidence{color:#53645a!important;line-height:1.55;margin:.35rem 0 .65rem}
+.stButton>button,[data-testid="stButton"] button{border-radius:10px;font-weight:600;min-height:44px;color:#fff!important}
+.stButton>button[kind="primary"],[data-testid="stButton"] button[kind="primary"]{background:#196d4a!important;border-color:#196d4a!important;color:#fff!important}
+[data-testid="stButton"] button[kind="primary"] *,[data-testid="stDownloadButton"] button *{color:#fff!important}
+[data-testid="stDownloadButton"] button{background:#196d4a!important;border:1px solid #196d4a!important;color:#fff!important;border-radius:10px!important;font-weight:600!important}
 div[data-testid="stFileUploader"]{background:#fff;border:1px dashed #cbd6c9;border-radius:12px;padding:10px}
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
@@ -105,13 +114,16 @@ def show_dashboard(result: dict[str, Any], reviews: list[str]) -> None:
             for t in sorted(themes,key=lambda x:x.get("count",0),reverse=True):
                 with st.container(border=True):
                     a,b=st.columns([1,5]); a.metric(t.get("name","Theme"),t.get("count",0)); b.write(t.get("description",""));
-                    if t.get("evidence"): b.caption("Evidence: “"+"” · “".join(t["evidence"][:2])+"”")
-                    b.info("Suggested action: "+t.get("recommendation",""))
+                    if t.get("evidence"):
+                        evidence=" · ".join(t["evidence"][:2])
+                        b.markdown(f'<p class="review-evidence">Evidence: “{html.escape(evidence)}”</p>',unsafe_allow_html=True)
+                    recommendation=html.escape(t.get("recommendation",""))
+                    b.markdown(f'<div class="action-callout"><strong>Suggested action</strong><br>{recommendation}</div>',unsafe_allow_html=True)
         else: st.info("No recurring themes found.")
     with right:
         st.markdown('<div class="section-title">Priority actions</div>',unsafe_allow_html=True)
         for action in result.get("priority_actions",[]):
-            st.markdown(f'<div class="card"><span class="tag">{action.get("priority","P2")}</span><b> {action.get("action","")}</b><div style="color:#75817a;margin-top:8px">{action.get("why","")}</div></div>',unsafe_allow_html=True)
+            st.markdown(f'<div class="card"><span class="tag">{action.get("priority","P2")}</span><b> {action.get("action","")}</b><div style="color:#53645a;margin-top:8px">{action.get("why","")}</div></div>',unsafe_allow_html=True)
         st.markdown('<div class="section-title">Review-level detail</div>',unsafe_allow_html=True)
         st.dataframe(pd.DataFrame(result.get("reviews",[])),use_container_width=True,hide_index=True)
 
