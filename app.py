@@ -16,8 +16,18 @@ st.set_page_config(page_title="ReviewLens · AI insights", page_icon="◉", layo
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
-:root{--ink:#17231e;--muted:#75817a;--paper:#f5f6f1;--panel:#fff;--line:#e4e9e1;--green:#196d4a;--lime:#d8f278;--red:#b64a3b}
-html,body,[class*="css"]{font-family:'DM Sans',sans-serif;color:var(--ink)}.stApp{background:var(--paper)}
+:root{--ink:#17231e;--muted:#53645a;--paper:#f5f6f1;--panel:#fff;--line:#e4e9e1;--green:#196d4a;--lime:#d8f278;--red:#b64a3b;color-scheme:light}
+html,body,[class*="css"]{font-family:'DM Sans',sans-serif;color:var(--ink)}
+[data-testid="stAppViewContainer"],[data-testid="stApp"],.stApp{background:var(--paper);color:var(--ink)!important;color-scheme:light}
+[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] span,
+[data-testid="stWidgetLabel"],label,[data-baseweb="tab"],.hero,.section-title,.metric-value,.metric-label,.metric-note,
+.brand,.sub,.callout,.card,.stCaption,[data-testid="stCaptionContainer"]{color:var(--ink)!important}
+.sub,.metric-label,.metric-note,[data-testid="stCaptionContainer"]{color:var(--muted)!important}
+[data-testid="stSidebar"]{color:#f1f5f2!important}
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"]{color:#d5ded8!important}
+textarea{color:#f5f5f3!important;background:#292824!important}
 .block-container{max-width:1280px;padding-top:1.6rem;padding-bottom:3rem}
 .brand{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--green);font-weight:500}
 .hero{font-size:clamp(34px,5vw,58px);letter-spacing:-.055em;line-height:1.02;font-weight:700;margin:14px 0 12px;max-width:760px}
@@ -28,7 +38,7 @@ html,body,[class*="css"]{font-family:'DM Sans',sans-serif;color:var(--ink)}.stAp
 .section-title{font-size:21px;font-weight:700;letter-spacing:-.03em;margin:8px 0 12px}
 .tag{display:inline-block;background:#eff5e5;border:1px solid #dfe9cf;border-radius:20px;padding:4px 10px;font-size:12px;margin:2px;color:#315d3d}
 .callout{background:#f1f8e3;border:1px solid #dfedc3;border-radius:14px;padding:16px 18px;line-height:1.6}
-.stButton>button{border-radius:10px;font-weight:600;min-height:44px}.stButton>button[kind="primary"]{background:#196d4a;border-color:#196d4a}
+.stButton>button,[data-testid="stButton"] button{border-radius:10px;font-weight:600;min-height:44px;color:#fff!important}.stButton>button[kind="primary"],[data-testid="stButton"] button[kind="primary"]{background:#196d4a;border-color:#196d4a}
 div[data-testid="stFileUploader"]{background:#fff;border:1px dashed #cbd6c9;border-radius:12px;padding:10px}
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
@@ -121,7 +131,6 @@ with tab_paste:
     raw=st.text_area("One review per line",height=190,placeholder="The setup was simple and the app feels fast.\nBattery barely lasts half a day.\nSupport solved my issue quickly.")
 with tab_upload:
     file=st.file_uploader("Choose a CSV file",type=["csv"],help="We look for a column named review, text, content, comment, or body. Otherwise, the first column is used.")
-    raw=""
 try: reviews=parse_reviews(raw,file)
 except ValueError as exc: reviews=[]; st.error(str(exc))
 go=st.button("Analyze customer feedback →",type="primary",disabled=not reviews,use_container_width=True)
