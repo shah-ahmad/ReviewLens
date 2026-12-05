@@ -41,6 +41,10 @@ textarea{color:#f5f5f3!important;background:#292824!important}
 .section-title{font-size:21px;font-weight:700;letter-spacing:-.03em;margin:8px 0 12px}
 .tag{display:inline-block;background:#eff5e5;border:1px solid #dfe9cf;border-radius:20px;padding:4px 10px;font-size:12px;margin:2px;color:#315d3d}
 .callout{background:#f1f8e3;border:1px solid #dfedc3;border-radius:14px;padding:16px 18px;line-height:1.6}
+.notice{border-radius:12px;padding:14px 16px;line-height:1.55;margin:12px 0;color:#243247!important}
+.notice *{color:inherit!important}
+.notice-info{background:#edf6e7;border:1px solid #d5e7c9}
+.notice-warning{background:#fff4dc;border:1px solid #f0dfb5}
 .action-callout{background:#edf3fa;border:1px solid #d5e0ee;border-radius:12px;padding:12px 14px;line-height:1.55;color:#243247!important}
 .action-callout *{color:#243247!important}
 .review-evidence{color:#53645a!important;line-height:1.55;margin:.35rem 0 .65rem}
@@ -150,7 +154,9 @@ if go:
     if len(reviews)>150: st.warning("For reliability, analyzing the first 150 reviews."); reviews=reviews[:150]
     with st.spinner("Finding patterns and building your readout…"):
         result,error=analyze(reviews,model,temperature,max_tokens,api_key)
-    if error: st.warning(error)
+    if error:
+        notice_class="notice-info" if error.startswith("No API key found") else "notice-warning"
+        st.markdown(f'<div class="notice {notice_class}">{html.escape(error)}</div>',unsafe_allow_html=True)
     show_dashboard(result,reviews)
     st.download_button("Download analysis JSON",json.dumps(result,ensure_ascii=False,indent=2),file_name="reviewlens-analysis.json",mime="application/json")
 elif not reviews:
